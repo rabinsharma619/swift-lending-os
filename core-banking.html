@@ -596,22 +596,72 @@
         <figcaption id="books-cap" class="mt-3 text-[12px] text-mute-2">Illustrative figures in RM. The same shape holds for penalties, past-due amounts, deferred fees and borrower credit balances.</figcaption>
       </figure>
 
-      <div class="mt-10 rounded-xl bg-white ring-1 ring-line overflow-hidden">
-        <div class="px-6 py-5 border-b border-line">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-mute-2">One operation writes both levels</p>
-          <p class="mt-1.5 text-[14px] leading-relaxed text-mute max-w-[80ch]">Tonight’s interest on Aisha’s loan is <span class="text-ink font-medium tnum">RM 1.64</span>. The credit kernel records it once, and both levels change in <span class="text-ink font-medium">one database transaction</span> — both are saved, or neither is. An operation with no accounting rule is refused.</p>
+      <p class="mt-12 text-[11px] font-semibold uppercase tracking-[0.12em] text-mute-2 mb-3">Which bucket feeds which account</p>
+      <div class="grid lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+        <div class="lg:col-span-7 min-w-0 overflow-x-auto rounded-xl border border-line bg-white">
+          <table class="w-full text-[13.5px] min-w-[520px]">
+            <caption class="sr-only">Loan sub-ledger buckets and the general-ledger control accounts they map to</caption>
+            <thead><tr class="border-b border-line bg-surface-2"><th scope="col" class="px-5 py-3 text-left text-[12px] font-semibold uppercase tracking-wider" style="color:#3859F9">Level 1 · bucket on each loan</th><th scope="col" class="px-5 py-3 text-left text-[12px] font-semibold uppercase tracking-wider" style="color:#5F6E00">Level 2 · control account</th></tr></thead>
+            <tbody class="divide-y divide-line">
+            <tr><td class="px-5 py-3 align-top"><code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">PRINCIPAL</code> + <code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">PAST_DUE_PRINCIPAL</code></td><td class="px-5 py-3 align-top text-ink">Loans receivable — principal</td></tr>
+            <tr><td class="px-5 py-3 align-top"><code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">INTEREST</code> + <code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">PAST_DUE_INTEREST</code></td><td class="px-5 py-3 align-top text-ink">Interest receivable</td></tr>
+            <tr><td class="px-5 py-3 align-top"><code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">FEE</code> + <code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">PAST_DUE_FEE</code></td><td class="px-5 py-3 align-top text-ink">Fees receivable</td></tr>
+            <tr><td class="px-5 py-3 align-top"><code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">PENALTY_INTEREST</code></td><td class="px-5 py-3 align-top text-ink">Penalty interest receivable</td></tr>
+            <tr><td class="px-5 py-3 align-top"><code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">DEFERRED_FEE</code></td><td class="px-5 py-3 align-top text-ink">Deferred fee income <span class="text-mute-2">(liability)</span></td></tr>
+            <tr><td class="px-5 py-3 align-top"><code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">OVERPAYMENT</code></td><td class="px-5 py-3 align-top text-ink">Borrower credit balances <span class="text-mute-2">(liability)</span></td></tr>
+            <tr><td class="px-5 py-3 align-top"><code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">SUSPENDED_INTEREST</code> · <code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">WRITTEN_OFF_*</code></td><td class="px-5 py-3 align-top text-ink"><span class="text-mute">Memo only — tracked per loan, never counted as income</span></td></tr>
+            <tr><td class="px-5 py-3 align-top"><span class="text-mute">Income side of each entry</span></td><td class="px-5 py-3 align-top text-ink">Interest income · Fee income · Penalty income</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div class="grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-line text-[13.5px]">
-          <div class="px-6 py-4">
-            <p class="text-[12px] font-semibold" style="color:#3859F9">Level 1 · Aisha’s loan</p>
-            <p class="mt-1.5 text-mute"><code class="font-mono text-[12px] rounded px-1.5 py-0.5" style="background:#F4F0FF;color:#5B3FC4">INTEREST_ACCRUAL</code> adds <span class="tnum text-ink font-medium">1.64</span> to her interest owed: 41.10 → 42.74</p>
+        <div class="lg:col-span-5 space-y-4">
+          <div class="rounded-xl bg-white/70 ring-1 ring-line px-5 py-5">
+            <h4 class="text-[15.5px] font-semibold tracking-tighter">No balance column to overwrite</h4>
+            <p class="mt-2 text-[14px] leading-relaxed text-mute">A bucket’s balance is the sum of every credit operation that touched it. “What interest does Aisha owe?” is the sum of her entries on interest and past-due interest — and the answer for any past date is the same sum, stopped at that date.</p>
           </div>
-          <div class="px-6 py-4">
-            <p class="text-[12px] font-semibold" style="color:#5F6E00">Level 2 · General ledger</p>
-            <p class="mt-1.5 text-mute tnum"><span class="text-ink font-medium">Dr</span> Interest receivable 1.64 · <span class="text-ink font-medium">Cr</span> Interest income 1.64</p>
+          <div class="rounded-xl bg-white/70 ring-1 ring-line px-5 py-5">
+            <h4 class="text-[15.5px] font-semibold tracking-tighter">The mapping is configuration</h4>
+            <p class="mt-2 text-[14px] leading-relaxed text-mute">Each product maps its buckets to accounts in <em>your</em> chart of accounts, versioned with the product. An operation with no posting rule is refused, so nothing reaches a loan without reaching the books.</p>
           </div>
         </div>
       </div>
+
+      <p class="mt-12 text-[11px] font-semibold uppercase tracking-[0.12em] text-mute-2 mb-3">Follow one loan: both levels, every event</p>
+      <p class="text-[14.5px] leading-relaxed text-mute max-w-[76ch]">Aisha borrows <span class="tnum text-ink font-medium">RM 10,000</span> at 6% a year. Each event below is one credit operation, and its two halves are saved in <span class="text-ink font-medium">one database transaction</span> — both, or neither.</p>
+      <div class="mt-5 overflow-x-auto rounded-xl border border-line bg-white">
+        <table class="w-full text-[13.5px] leading-relaxed min-w-[760px]">
+          <caption class="sr-only">How five loan events change the sub-ledger and the general ledger</caption>
+          <thead><tr class="border-b border-line bg-surface-2"><th scope="col" class="px-5 py-3 text-left text-[12px] font-semibold uppercase tracking-wider text-mute-2 w-[22%]">Event</th><th scope="col" class="px-5 py-3 text-left text-[12px] font-semibold uppercase tracking-wider w-[40%]" style="color:#3859F9">Level 1 · Aisha’s loan</th><th scope="col" class="px-5 py-3 text-left text-[12px] font-semibold uppercase tracking-wider" style="color:#5F6E00">Level 2 · general ledger</th></tr></thead>
+          <tbody class="divide-y divide-line">
+            <tr>
+              <th scope="row" class="px-5 py-4 text-left align-top font-normal"><span class="font-mono text-[12px] text-accent tnum">01</span><span class="block mt-1 text-[14px] font-semibold tracking-tighter text-ink">Daily accrual, end of day</span></th>
+              <td class="px-5 py-4 align-top text-mute"><code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">INTEREST_ACCRUAL</code> adds <span class="tnum text-ink font-medium">1.64</span> to Aisha’s interest owed</td>
+              <td class="px-5 py-4 align-top text-mute"><span class="text-ink font-medium">Dr</span> Interest receivable 1.64 · <span class="text-ink font-medium">Cr</span> Interest income 1.64</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-5 py-4 text-left align-top font-normal"><span class="font-mono text-[12px] text-accent tnum">02</span><span class="block mt-1 text-[14px] font-semibold tracking-tighter text-ink">A late fee is charged</span></th>
+              <td class="px-5 py-4 align-top text-mute"><code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">FEE_CHARGE</code> adds <span class="tnum text-ink font-medium">10.00</span> to her fees</td>
+              <td class="px-5 py-4 align-top text-mute"><span class="text-ink font-medium">Dr</span> Fees receivable 10.00 · <span class="text-ink font-medium">Cr</span> Fee income 10.00</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-5 py-4 text-left align-top font-normal"><span class="font-mono text-[12px] text-accent tnum">03</span><span class="block mt-1 text-[14px] font-semibold tracking-tighter text-ink">A due date passes unpaid</span></th>
+              <td class="px-5 py-4 align-top text-mute"><code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">PAST_DUE</code> moves the unpaid interest, principal and fees into their past-due buckets, tagged to the instalment</td>
+              <td class="px-5 py-4 align-top text-mute">A move between current and overdue receivable accounts — or nothing, if the lender maps both to one account. A mapping choice.</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-5 py-4 text-left align-top font-normal"><span class="font-mono text-[12px] text-accent tnum">04</span><span class="block mt-1 text-[14px] font-semibold tracking-tighter text-ink">Aisha pays RM 300</span></th>
+              <td class="px-5 py-4 align-top text-mute"><code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">PAYMENT</code> clears the oldest instalment first: past-due interest → principal → penalty → fees</td>
+              <td class="px-5 py-4 align-top text-mute"><span class="text-ink font-medium">Dr</span> Cash / bank 300 · <span class="text-ink font-medium">Cr</span> Interest, principal and fees receivable, split by what was paid</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-5 py-4 text-left align-top font-normal"><span class="font-mono text-[12px] text-accent tnum">05</span><span class="block mt-1 text-[14px] font-semibold tracking-tighter text-ink">The loan turns non-performing</span></th>
+              <td class="px-5 py-4 align-top text-mute"><code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">INTEREST_SUSPENSION</code> moves accrued interest to <code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">SUSPENDED_INTEREST</code>; later accruals go there too. On cure, <code class="font-mono text-[11.5px] rounded px-1.5 py-0.5 whitespace-nowrap" style="background:#F4F0FF;color:#5B3FC4">INTEREST_RESUMPTION</code> moves it back</td>
+              <td class="px-5 py-4 align-top text-mute">No new income is recognised. Whether income already recognised is reversed is set by the market’s regulatory pack.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-[12.5px] leading-relaxed text-mute-2 max-w-[90ch]"><span class="font-medium text-mute">At volume:</span> a lender can post nightly accrual as one journal per batch chunk — say, one line for 50,000 loans. Each loan’s detail still sits in its own sub-ledger, and the proof below still holds.</p>
 
       <p class="mt-12 text-[11px] font-semibold uppercase tracking-[0.12em] text-mute-2 mb-3">The day-close proof</p>
       <p class="text-[14.5px] leading-relaxed text-mute max-w-[76ch]">Like counting the till against the receipts before locking up — except finOS will not let anyone lock up until they match.</p>
@@ -643,8 +693,28 @@
           <p class="text-[14px] leading-relaxed text-mute"><span class="font-medium text-ink">Closed days stay as reported.</span> A correction to an earlier date posts in today’s books, labelled with the closed period it adjusts. Statements, returns and closed periods are never regenerated behind anyone’s back.</p>
         </div>
         <div class="rounded-lg px-6 py-5" style="background:#EEF4FF;border-left:4px solid #3859F9">
-          <p class="text-[14px] leading-relaxed text-mute"><span class="font-medium text-ink">Where the books live.</span> In <a href="#mode-a" class="font-medium text-accent hover:text-accent-hover">mode A</a> both levels are in finOS. In modes B and C the proof runs on finOS’s own books first, then a summarised journal goes to your core or ERP, and its acknowledgement is checked at the next close. In mode D your core keeps both levels.</p>
+          <p class="text-[14px] leading-relaxed text-mute"><span class="font-medium text-ink">Corrections add, never erase.</span> Daily snapshots are sealed and hash-chained at close. If a balance needs fixing, a new operation records the fix — the original stays, so any past day can be shown exactly as it was known then.</p>
         </div>
+      </div>
+
+      <p class="mt-12 text-[11px] font-semibold uppercase tracking-[0.12em] text-mute-2 mb-3">Where each level lives, by integration mode</p>
+      <div class="overflow-x-auto rounded-xl border border-line bg-white">
+        <table class="w-full text-[13.5px] leading-relaxed min-w-[720px]">
+          <caption class="sr-only">Which system holds the per-borrower detail and the general-ledger totals in each integration mode</caption>
+          <thead><tr class="border-b border-line bg-surface-2"><th scope="col" class="px-5 py-3 text-left text-[12px] font-semibold uppercase tracking-wider text-mute-2">Mode</th><th scope="col" class="px-5 py-3 text-left text-[12px] font-semibold uppercase tracking-wider" style="color:#3859F9">Level 1 · per-borrower interest and charges</th><th scope="col" class="px-5 py-3 text-left text-[12px] font-semibold uppercase tracking-wider" style="color:#5F6E00">Level 2 · general-ledger totals</th></tr></thead>
+          <tbody class="divide-y divide-line">
+            <tr><th scope="row" class="px-5 py-3.5 text-left align-top font-medium whitespace-nowrap"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-[12px] mr-1.5 align-middle" style="background:#3859F9" aria-hidden="true">A</span>Standalone</th><td class="px-5 py-3.5 align-top"><span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[12.5px] font-medium whitespace-nowrap bg-accent/10 text-accent">finOS sub-ledger</span></td><td class="px-5 py-3.5 align-top"><span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[12.5px] font-medium whitespace-nowrap bg-accent/10 text-accent">finOS general ledger, same transaction</span></td></tr>
+            <tr><th scope="row" class="px-5 py-3.5 text-left align-top font-medium whitespace-nowrap"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-[12px] mr-1.5 align-middle" style="background:#FA6900" aria-hidden="true">B</span>GL-only</th><td class="px-5 py-3.5 align-top"><span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[12.5px] font-medium whitespace-nowrap bg-accent/10 text-accent">finOS sub-ledger</span></td><td class="px-5 py-3.5 align-top"><span class="text-mute">finOS writes the journals, then exports a summarised journal to your core or ERP</span></td></tr>
+            <tr><th scope="row" class="px-5 py-3.5 text-left align-top font-medium whitespace-nowrap"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-[12px] mr-1.5 align-middle" style="background:#E5479F" aria-hidden="true">C</span>Full mirror</th><td class="px-5 py-3.5 align-top"><span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[12.5px] font-medium whitespace-nowrap bg-accent/10 text-accent">finOS sub-ledger — your core shows a copy that never accrues</span></td><td class="px-5 py-3.5 align-top"><span class="text-mute">Exported to your core’s general ledger, as in B</span></td></tr>
+            <tr><th scope="row" class="px-5 py-3.5 text-left align-top font-medium whitespace-nowrap"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-[12px] mr-1.5 align-middle" style="background:#8B5CF6" aria-hidden="true">D</span>Origination only</th><td class="px-5 py-3.5 align-top"><span class="text-mute">Your core, in its own loan accounts</span></td><td class="px-5 py-3.5 align-top"><span class="text-mute">Your core’s general ledger — finOS holds no balances</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-[12.5px] text-mute-2">Highlighted = held in finOS. In modes B and C the day-close proof runs on finOS’s own books first; the export to your core is then confirmed by its acknowledgement at the next close and checked again by reconciliation.</p>
+
+      <div class="mt-10 rounded-2xl bg-ink text-white px-6 sm:px-8 py-7">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/50">In one paragraph</p>
+        <p class="mt-3 text-[15.5px] leading-relaxed text-white/85 max-w-[90ch]">Each borrower’s accrued interest, fees and penalties live in finOS’s <span class="text-white font-medium">loan sub-ledger</span>, as buckets built only from credit operations. Each bucket maps to a <span class="text-white font-medium">general-ledger control account</span> holding the total for all borrowers. Every operation writes its sub-ledger entry and its journal <span class="text-white font-medium">in one transaction</span>, and the <span class="text-white font-medium">day-close proof</span> confirms that the totals agree before the day can close. Whether that ledger is finOS’s own or your core’s depends on the integration mode.</p>
       </div>
     </div>
 
